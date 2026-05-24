@@ -1,1 +1,65 @@
-/* You can add global styles to this file, and also import other style files */
+/* Add these to your global styles.scss */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:         #0f1117;
+  --surface:    #161b27;
+  --surface2:   #1e2535;
+  --border:     #2a3347;
+  --accent:     #3d82f7;
+  --accent2:    #00d4aa;
+  --text:       #e2e8f0;
+  --text-muted: #64748b;
+  --header-bg:  #1a2236;
+  --row-hover:  #1e2d45;
+  --danger:     #ef4444;
+  --success:    #22c55e;
+  --warning:    #f59e0b;
+  --mono:       'JetBrains Mono', monospace;
+  --sans:       'Syne', sans-serif;
+  --select:     #1a2d45;
+}
+
+// :root {
+//   --bg:         #f1f5f9;
+//   --surface:    #ffffff;
+//   --surface2:   #f8fafc;
+//   --border:     #e2e8f0;
+//   --accent:     #3d82f7;
+//   --accent2:    #00b894;
+//   --text:       #1e293b;
+//   --text-muted: #94a3b8;
+//   --header-bg:  #f1f5f9;
+//   --row-hover:  #e8f0fe;
+//   --danger:     #ef4444;
+//   --success:    #22c55e;
+//   --warning:    #f59e0b;
+//   --mono:       'JetBrains Mono', monospace;
+//   --sans:       'Syne', sans-serif;
+//   --select:     #84acf0;
+// }
+
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow: hidden;
+}
+
+app-root {
+  display: block;
+  height: 100vh;
+  width: 100%;
+}

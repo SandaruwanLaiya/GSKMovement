@@ -1,0 +1,306 @@
+<div class="app">
+
+  <!-- ─── TOP BAR ─────────────────────────────────────────────────────────── -->
+  <div class="topbar">
+    <span class="topbar-logout"(click)="showLogoutModal = true">⏻</span>
+    <span class="topbar-title">GSK Movements</span>
+    <label class="btn btn-upload" [class.disabled]="isUploading">
+      <input type="file" (change)="onFileChange($event)" accept=".xlsx, .xls" [disabled]="isUploading" />
+      ⬆ Upload File
+    </label>
+    <input type="button" value="Clear 🔄" class="btn btn-refresh" (click)="refreshData()" [disabled]="isUploading">
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="progressPct"></div>
+    </div>
+    <span class="progress-label">{{ progressPct | number:'1.0-0' }}%</span>
+    <input type="button" class="btn btn-send" (click)="sendMovementData()" value="Send ▶">
+  </div>
+
+  <!-- ─── PANELS ───────────────────────────────────────────────────────────── -->
+  <div class="panels">
+
+    <!-- Panel 1: Upload -->
+    <div class="panel">
+      <div class="panel-label">
+        <span class="badge">{{ uploadData.length }}</span>
+        Upload — Click row for get inventory
+        <span class="document-no">Document No: {{ documentNo }}</span>
+      </div>
+      <div class="grid-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px">Line</th>
+              <th style="width:90px">Plant</th>
+              <th style="width:90px">From Loc</th>
+              <th style="width:90px">To Loc</th>
+              <th style="width:90px">SKU Code</th>
+              <th style="width:80px">Lot No</th>
+              <th style="width:90px">Move Type</th>
+              <th style="width:90px">Move Type Desc</th>
+              <th style="width:90px">From Status</th>
+              <th style="width:90px">To Status</th>
+              <th style="width:80px">Reason</th>
+              <th style="width:60px">Qty</th>
+              <th style="width:60px">Moved Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of uploadData; track row.line; let i = $index) {
+              <tr
+                  [class.clickable]="row.qty !== row.movedQty"
+                  [class.selected]="selectedRowIndex === i"
+                  [class.completed]="row.qty === row.movedQty"
+                  (click)="row.qty !== row.movedQty && getInventory(i)"
+                  [title]="row.qty !== row.movedQty ? 'Click to get inventory details' : 'Fully allocated'"
+                >
+                <td>{{ row.line }}</td>
+                <td>{{ row.plant }}</td>
+                <td>{{ row.fromLoc }}</td>
+                <td>{{ row.toLoc }}</td>
+                <td>{{ row.sku }}</td>
+                <td>{{ row.lot }}</td>
+                <td>{{ row.moveType }}</td>
+                <td>{{ row.moveTypeDescription }}</td>
+                <td>{{ row.moveFromStatus }}</td>
+                <td>{{ row.moveToStatus }}</td>
+                <td>{{ row.reason }}</td>
+                <td class="num">{{ row.qty }}</td>
+                <td class="num">{{ row.movedQty }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Panel 2: Inventory -->
+    <div class="panel">
+      <div class="panel-label">
+        <span class="badge green">{{ inventoryData.length }}</span>
+        Inventory — Click row for details
+      </div>
+      <div class="grid-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU Code</th>
+              <th>store key</th>
+              <th>Lot No</th>
+              <th>Loc</th>
+              <th>LPN</th>
+              <th>Link</th>
+              <th>Status</th>
+              <th>Hold Reason</th>
+              <th>Serial Key</th>
+              <th>ST Type</th>
+              <th>Batch No</th>
+              <th>MF Date</th>
+              <th>Exp Date</th>
+              <th>QTY</th>
+              <th>Q Allo</th>
+              <th>Q Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of inventoryData; track row.id; let i = $index) {
+              <tr
+                class="clickable"
+                [class.selected]="selectedRowIndex === i"
+                (click)="openModal(i)"
+                title="Click to view/edit details"
+              >
+                <td>{{ row.sku }}</td>
+                <td>{{ row.storerkey }}</td>
+                <td>{{ row.lot }}</td>
+                <td>{{ row.loc }}</td>
+                <td>{{ row.id }}</td>
+                <td>{{ row.link }}</td>
+                <td>{{ row.status }}</td>
+                <td>{{row.status_remark}}</td>
+                <td>{{ row.serialkey }}</td>
+                <td>{{ row.lottable01 }}</td>
+                <td>{{ row.lottable02 }}</td>
+                <td>{{ row.lottable04 | date:'MM/dd/yyyy' }}</td>
+                <td>{{ row.lottable05 | date:'MM/dd/yyyy' }}</td>
+                <td class="num">{{ row.qty }}</td>
+                <td class="num">{{ row.qtyAllocated+row.qtyPicked+row.qtyPickInProcess }}</td>
+                <td class="num">{{ row.qty-(row.qtyAllocated+row.qtyPicked+row.qtyPickInProcess) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Panel 3: Transfer -->
+    <div class="panel">
+      <div class="panel-label">
+        <span class="badge orange">{{ allocationData.length }}</span>
+        Transfer — Pending Movements
+      </div>
+      <div class="grid-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th>LPN</th>
+              <th>SKU Code</th>
+              <th>Location</th>
+              <th>Lot</th>
+              <th>Pack Key</th>
+              <th>ST Type</th>
+              <th>Batch No</th>
+              <th>MF Date</th>
+              <th>Exp Date</th>
+              <th>Move Type</th>
+              <th>Qty In Hand</th>
+              <th>Allocated Qty</th>
+              <th>IsInforComplete</th>
+              <!-- <th>Action</th> -->
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of allocationData; track row.documentDetAllocationID; let i = $index) {
+              <tr>
+                <td>{{ row.rowId }}</td>
+                <td>{{ row.lpnNo }}</td>
+                <td>{{ row.skuCode }}</td>
+                <td>{{ row.locationCode }}</td>
+                <td>{{ row.lotNo }}</td>
+                <td>{{ row.packKey }}</td>
+                <td><span class="chip" [ngClass]="chipClass(row.status)">{{ row.status }}</span></td> 
+                <td>{{row.batchNo}}</td>
+                <td>{{row.mfgDate | date:'MM/dd/yyyy'}}</td>
+                <td>{{row.expDate | date:'MM/dd/yyyy'}}</td>
+                <td>{{row.moveType}}</td>
+                <td>{{row.qtyInHand}}</td>
+                <td>{{row.allocatedQty}}</td>
+                <td>{{row.isInforComplete}}</td>
+                <!-- <td>
+                  <button class="btn btn-delete" (click)="deleteTransfer(i)">✕</button>
+                </td> -->
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── MODAL ─────────────────────────────────────────────────────────────── -->
+@if (modalOpen) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-titlebar">
+        <span class="modal-title">Inventory Detail</span>
+        <div class="modal-controls">
+          <!-- <button class="modal-btn" title="Minimize">–</button>
+          <button class="modal-btn" title="Maximize">□</button> -->
+          <button class="modal-btn close" (click)="closeModal()" title="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-group">
+          <span class="field-label">Selected Row ID</span>
+          <input class="field-input" [value]="this.selectedRow" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">SKU Code</span>
+          <input class="field-input" [value]="modal.sku" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">LPN</span>
+          <input class="field-input" [value]="modal.id" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Location</span>
+          <input class="field-input" [value]="modal.loc" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Store Key</span>
+          <input class="field-input" [value]="modal.storeKey" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Lot No</span>
+          <input class="field-input" [value]="modal.lot" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">ST Type</span>
+          <input class="field-input" [value]="modal.sttype" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Batch No</span>
+          <input class="field-input" [value]="modal.batchno" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">MF Date</span>
+          <input class="field-input" [value]="modal.mfdate | date:'MM/dd/yyyy'" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Exp Date</span>
+          <input class="field-input" [value]="modal.expdate | date:'MM/dd/yyyy'" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Move Type</span>
+          <input class="field-input" [value]="modal.moveType" readonly>
+        </div>
+        
+        <div class="field-group">
+          <span class="field-label">Move Qty</span>
+          <input class="field-input" type="number" [(ngModel)]="modal.moveQty" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Qty In Hand</span>
+          <input class="field-input" [value]="modal.qty" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Allocate Qty</span>
+          <input class="field-input" [(ngModel)]="modal.allocatQty">
+        </div>
+        
+        
+        
+        <div class="field-group" style="align-self: end">
+          <button class="btn btn-primary btn-full" (click)="saveModal()">Add</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- Logout Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showLogoutModal">
+  <div class="modal">
+    <div class="modal-titlebar">
+      <span class="modal-title">Confirm Logout</span>
+      <div class="modal-controls">
+        <button class="modal-btn close" (click)="showLogoutModal = false">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+      <p style="font-size:13px; color:var(--text); margin:0;">
+        Are you sure you want to logout?
+      </p>
+      <p style="font-size:11px; color:var(--text-muted); margin:0;">
+        Your session will be cleared and you will be redirected to the login page.
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="showLogoutModal = false">Cancel</button>
+      <button class="btn btn-primary" style="background:var(--danger); border-color:var(--danger);" 
+              (click)="LogoutAction()">Logout</button>
+    </div>
+  </div>
+</div>
