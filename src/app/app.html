@@ -1,1 +1,9 @@
 <router-outlet />
+<!-- Add once at root level -->
+<app-alert-modal
+  [visible]="alertService.state().visible"
+  [type]="alertService.state().type"
+  [title]="alertService.state().title"
+  [message]="alertService.state().message"
+  (closed)="alertService.hide()">
+</app-alert-modal>  

@@ -10,8 +10,8 @@ import { LoginRequest, LoginResponse, UserSession } from '../models/auth.model';
 export class AuthService {
 
   // ── API endpoint ────────────────────────────────────────────────────────
-  private apiUrl = 'https://corebrainwm.com/infor.Haleon.api/api/Auth/login'; // ← your URL
-  //private apiUrl = 'https://localhost:7269/api/Auth/login';
+  // private apiUrl = 'https://corebrainwm.com/infor.Haleon.api/api/Auth/login'; // ← your URL
+  private apiUrl = 'https://localhost:7269/api/Auth/login';
 
   // ── Reactive state (BehaviorSubject keeps the LAST value and replays it) ─
   private loggedIn      = new BehaviorSubject<boolean>(this.hasValidSession());
@@ -28,6 +28,9 @@ export class AuthService {
     return this.http.post<LoginResponse>(this.apiUrl, body, { headers }).pipe(
       tap((response: LoginResponse) => {
 
+        if(response.message !== "Success") {
+          return response;
+        }
         // Convert "seconds until expiry" into an absolute timestamp
         const expiresAt = Date.now() + response.expiresIn * 1000;
 
@@ -41,6 +44,7 @@ export class AuthService {
 
         // Tell the rest of the app the user is now logged in
         this.loggedIn.next(true);
+        return response;
       })
     );
   }

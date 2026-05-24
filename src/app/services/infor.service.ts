@@ -6,8 +6,8 @@ import { Injectable } from '@angular/core';
 })
 export class InforService {
   
-  //private apiUrl = 'https://localhost:7269/api';
-  private apiUrl = 'https://corebrainwm.com/Info.Haleon.api/api';
+  private apiUrl = 'https://localhost:7269/api';
+  // private apiUrl = 'https://corebrainwm.com/infor.Haleon.api/api';
   private xmlApiUrl = 'http://10.11.5.69/infor.Haleon.xml.api';
   //private xmlApiUrl = 'http://localhost:5296';//http://localhost:5296
 

@@ -10,7 +10,7 @@ export class InventoryService {
   
     
   constructor(private http: HttpClient) {}
-  // private apiUrl = 'https://corebrainwm.com/Info.Haleon.api/api';
+  // private apiUrl = 'https://corebrainwm.com/infor.Haleon.api/api';
   private apiUrl = 'https://localhost:7269/api';
 
   getInventory(sku: string, lot: string): Observable<Inventory[]> {

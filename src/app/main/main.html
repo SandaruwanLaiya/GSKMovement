@@ -13,7 +13,7 @@
       <div class="progress-fill" [style.width.%]="progressPct"></div>
     </div>
     <span class="progress-label">{{ progressPct | number:'1.0-0' }}%</span>
-    <input type="button" class="btn btn-send" (click)="sendMovementData()" value="Send ▶">
+    <input type="button" class="btn btn-send" (click)="sendMovementData()" value="Send ▶"[disabled]="isSending">
   </div>
 
   <!-- ─── PANELS ───────────────────────────────────────────────────────────── -->
@@ -32,10 +32,10 @@
             <tr>
               <th style="width:44px">Line</th>
               <th style="width:90px">Plant</th>
-              <th style="width:90px">From Loc</th>
-              <th style="width:90px">To Loc</th>
+              <th style="width:90px">From ST Type</th>
+              <th style="width:90px">To ST Type</th>
               <th style="width:90px">SKU Code</th>
-              <th style="width:80px">Lot No</th>
+              <th style="width:80px">Batch No</th>
               <th style="width:90px">Move Type</th>
               <th style="width:90px">Move Type Desc</th>
               <th style="width:90px">From Status</th>
@@ -246,10 +246,24 @@
           <input class="field-input" [value]="modal.expdate | date:'MM/dd/yyyy'" readonly>
         </div>
         <div class="field-group">
+          <span class="field-label">Status</span>
+          <input class="field-input" [value]="modal.fromStatus" readonly>
+        </div>
+      </div>
+      <hr class="divider" />
+      <div class="modal-body">
+        <div class="field-group">
+          <span class="field-label">To Status Type</span>
+          <input class="field-input" [value]="modal.toSTType" readonly>
+        </div>
+        <div class="field-group">
+          <span class="field-label">To Status</span>
+          <input class="field-input" [value]="modal.toStatus" readonly>
+        </div>
+        <div class="field-group">
           <span class="field-label">Move Type</span>
           <input class="field-input" [value]="modal.moveType" readonly>
         </div>
-        
         <div class="field-group">
           <span class="field-label">Move Qty</span>
           <input class="field-input" type="number" [(ngModel)]="modal.moveQty" readonly>
@@ -262,18 +276,13 @@
           <span class="field-label">Allocate Qty</span>
           <input class="field-input" [(ngModel)]="modal.allocatQty">
         </div>
-        
-        
-        
         <div class="field-group" style="align-self: end">
           <button class="btn btn-primary btn-full" (click)="saveModal()">Add</button>
         </div>
       </div>
-
       <div class="modal-footer">
         <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
       </div>
-
     </div>
   </div>
 }

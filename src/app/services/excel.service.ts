@@ -7,8 +7,8 @@ import { UploadResponse, UploadRow } from '../models/intefaces';
   providedIn: 'root',
 })
 export class ExcelService {
-  private apiUrl = 'https://corebrainwm.com/Info.Haleon.api/api';
-  //private apiUrl = 'https://localhost:7269/api';
+  // private apiUrl = 'https://corebrainwm.com/infor.Haleon.api/api';
+  private apiUrl = 'https://localhost:7269/api';
 
   constructor(private http: HttpClient) {}
 

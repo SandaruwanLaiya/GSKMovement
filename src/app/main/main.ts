@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { catchError, EMPTY, filter } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { InforService } from '../services/infor.service';
+import { AlertService } from '../services/alert.service';
 
 @Component({
   selector: 'app-main',
@@ -21,8 +22,6 @@ import { InforService } from '../services/infor.service';
 })
 export class Main implements OnInit {
 
-
-
   constructor(
     private http: HttpClient,
       private cdr: ChangeDetectorRef,
@@ -30,13 +29,16 @@ export class Main implements OnInit {
       private excelService: ExcelService,
       private authService: AuthService,
       private inforService: InforService,
-      private router: Router
+      private router: Router,
+      private alertService: AlertService
     ) {}
+    
   showLogoutModal = false;
   //progress
   progressPct = 0;
   isUploading = false;
   documentNo = '';
+  isSending=false;
 
   //modal state
   modalOpen = false;
@@ -58,6 +60,9 @@ export class Main implements OnInit {
     mfdate: '',
     expdate: '',
     statusRemark: '',
+    toSTType: '',
+    fromStatus: '',
+    toStatus: '',
     moveType: '',
     moveQty:0,
     allocatQty:0
@@ -222,7 +227,10 @@ getInventory(index: number) {
       batchno:    r.lottable02,//varBatchNo
       mfdate:     r.lottable04,//dteMfgDate
       expdate:    r.lottable05,//dteExpDate
+      fromStatus: docRow?.moveFromStatus ?? '',//varFromStatus
+      toStatus:   docRow?.moveToStatus ?? '',//varToStatus
       statusRemark: r.status_remark,//varStatusRemark
+      toSTType:   docRow?.toLoc ?? '',
       moveType:   docRow?.moveTypeDescription ?? '',
       moveQty:    docRow ? docRow.qty - alreadyAllocatedQty : 0,
       allocatQty: docRow ? Math.min(docRow.qty - alreadyAllocatedQty, qtyInHand) : 0
@@ -267,11 +275,22 @@ getInventory(index: number) {
             if (this.selectedRowIndex !== null) {
               this.inventoryData[this.selectedRowIndex].qtyAllocated = this.modal.allocatQty; // update allocated qty in inventory grid
             }
+            this.alertService.success('Allocation saved successfully!');
             this.closeModal();
           },
           error: (err) => {
-            console.error('Failed to save allocation:', err);
-            alert('Failed to save allocation.');
+            let errmessage = 'Failed to save allocation.';
+            if (err?.error) {
+              if (typeof err.error === 'string') {
+                errmessage = err.error;
+              }
+              else if (typeof err.error === 'object' && err.error.message) {
+                errmessage = err.error.message;
+              }
+            }
+            console.error('Allocation error:', errmessage);
+            // alert(errmessage);
+            this.alertService.error(errmessage);
           }
       });
       this.cdr.detectChanges();
@@ -327,19 +346,12 @@ loadAllocationData(documentNo: string): void {
       alert('No document to send. Please upload an Excel file first.');
       return;
     }
+    this.isSending = true;
     this.inforService.sendMovementData(this.documentNo).subscribe({
       next: () => {
-        this.inforService.sendXmlData(this.documentNo).subscribe({
-          next: () => {
-            console.log('XML data sent successfully!');
-          },
-          error: (err) => {
-            console.error('Failed to send XML data:', err);
-            alert('Failed to send XML data.');
-          }
-        });
         alert('Movement data sent successfully!');
         this.refreshData();
+        this.isSending = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -347,6 +359,7 @@ loadAllocationData(documentNo: string): void {
         alert('Failed to send movement data.');
         this.loadAllocationData(this.documentNo);
         this.loadUploadedData(this.documentNo);
+        this.isSending = false;
         this.cdr.detectChanges();
       }
     });
